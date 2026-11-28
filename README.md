@@ -4,6 +4,10 @@ MikuMikuDayo 1.41 向けの RTX トゥーンシェーダー v0.6.1 です。前�
 
 [配布一式をダウンロード（ZIP）](https://github.com/opopoposiop/MMDayo_ToonShaderHQ/archive/refs/heads/main.zip) · [MikuMikuDayo 本体](https://github.com/pennennennennennenem/MikuMikuDayo)
 
+![迷彩柄の帽子に手を添え、街並みを背に遠くを見る浅草みどりのRTX描画例](docs/images/asakusa-midori-rtx.png)
+
+RTX 版で撮影した浅草みどり。モデルはくれよん（crayon）氏制作の ver.1.12、原作は大童澄瞳『映像研には手を出すな！』です。[モデル作者の利用規約](https://nicocrayon.exblog.jp/23844271/)
+
 ## 導入して標準シーンを開く
 
 1. ZIP を展開し、`renderer`・`postprocess`・`sample` の3フォルダーをまとめて、書き込み可能な作業フォルダーの `MikuMikuDayo.exe` と同じ階層にコピーします。同名のフォルダーには中身を追加します。
@@ -39,4 +43,4 @@ MikuMikuDayo 1.41 向けの RTX トゥーンシェーダー v0.6.1 です。前�
 
 ## ライセンス
 
-独自のコードと標準サンプルは MIT ライセンスです。移植元のコード、Type2 の影色、共有トゥーン画像の出典と利用条件を同梱しています。[MIT ライセンス全文](LICENSE) · [第三者の著作権表示と利用条件](NOTICES.md)
+独自のコードと標準サンプルは MIT ライセンスです。移植元のコード、Type2 の影色、共有トゥーン画像、README の掲載画像の出典と利用条件を同梱しています。[MIT ライセンス全文](LICENSE) · [第三者の著作権表示と利用条件](NOTICES.md)

@@ -13,3 +13,7 @@
 ## 共有トゥーン画像
 
 `renderer/VvfM_ToonHQ/shared-toon.png` は、three.js r169 の MMDLoader に由来する32 × 32画素の画像10枚を、移植元の SharedToon から番号順に連結したものです。著作権表示は「Copyright © 2010-2024 three.js authors」です。[three.js MMDLoader r169](https://github.com/mrdoob/three.js/blob/r169/examples/jsm/loaders/MMDLoader.js) · [three.js r169 の MIT ライセンス全文](licenses/three.js-r169-LICENSE.txt)
+
+## README の掲載画像
+
+浅草みどりの描画例は、くれよん（crayon）氏制作のモデル ver.1.12 を使って撮影しました。原作は大童澄瞳『映像研には手を出すな！』です。[掲載画像](docs/images/asakusa-midori-rtx.png) · [モデル作者の配布案内・利用規約](https://nicocrayon.exblog.jp/23844271/)
