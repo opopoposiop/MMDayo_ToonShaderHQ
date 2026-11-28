@@ -1,0 +1,43 @@
+#include <resources_pp.hlsli>
+
+[YRZFX]
+// ユーザー変更可。AO は陰の濃さ、AORadius は境界を保ってならす画面上の半径。探索距離は RTRadius で設定する。
+local ctrl(n,lo,hi,d)={name:"HQ"+n,controllerName:"ToonHQControl.pmx",item:n,type:"float",slider:{min:lo,max:hi,def:d}};
+local ref(n,f)={name:n,format:f,shared:"ref"};
+{fx:{cereal_class_version:0,category:"postprocess",stage:"scene",
+    controllers:[ctrl("AO",0,1,0.45),ctrl("AORadius",0,32,4),
+        {name:"HQAOPreview",controllerName:"ToonHQAOPreview.pmx",item:"",type:"bool"},
+        {name:"HQAO16",controllerName:"ToonHQAO16.pmx",item:"",type:"bool"},
+        {name:"HQAO32",controllerName:"ToonHQAO32.pmx",item:"",type:"bool"},
+        {name:"HQAONear8",controllerName:"ToonHQAONear8.pmx",item:"",type:"bool"}],
+    textures:[ref("VvfMRTAO","R16_FLOAT"),ref("VvfMNormalDepth","R32G32B32A32_FLOAT")],
+    passes:[{name:"Apply",type:"postprocess",vertexShader:"VS",pixelShader:"PS"}]}}
+
+[HLSL]
+#include "post.hlsli"
+
+float4 PS(HQPixel v):SV_Target {
+    int2 at=pixelAt(v.uv);
+    float4 color=ScreenTexture[at];
+    uint2 address=hqSurfaceAddress(at);
+    float4 center=VvfMNormalDepth[address];
+    // Codex用覚書。手前に半透明の髪があると、奥の顔用の AO が髪まで黒くなる。異なる受影深度は混ぜない。
+    if (HQAO<=0 || center.w<=0 || abs(NormalDepth[at].w-center.w)>.005) return color;
+    float sum=VvfMRTAO[address], weight=1;
+    if (HQAORadius>0) {
+        // ユーザー変更可。録画用16・32本では近傍8点を別に選べる。半径1以下は同じ点を二重に数えない。
+        bool nearRing=((HQAO32 || HQAO16) ? HQAONear8 : HQAOPreview) && HQAORadius>1;
+        [unroll] for (uint i=0;i<16;++i) {
+            if (i>=8 && !nearRing) continue;
+            float radius=i<8 ? HQAORadius : 1.0;
+            int2 q=clamp(at+int2(round(directions[i%8]*radius)),int2(0,0),int2(Resolution)-1);
+            uint2 other=hqSurfaceAddress(q);
+            float4 nd=VvfMNormalDepth[other];
+            float w=nd.w>0 ? saturate(dot(center.xyz,nd.xyz))*exp(-4*abs(center.w-nd.w)) : 0;
+            sum+=VvfMRTAO[other]*w;
+            weight+=w;
+        }
+    }
+    color.rgb*=1-saturate(HQAO)*sum/weight;
+    return color;
+}

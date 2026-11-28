@@ -1,0 +1,77 @@
+#include <resources.hlsli>
+#include <yrz.hlsli>
+
+[YRZFX]
+// ユーザー設定は ToonHQControl.pmx・ToonHQRT.pmx のモーフと材質注釈。内部の画像名は後段が参照する。
+local slider(n, lo, hi, d) = {name: "HQ" + n, controllerName: "ToonHQControl.pmx", item: n,
+    type: "float", slider: {min: lo, max: hi, def: d}};
+// 旧プロジェクトの操作モデルを変更すると Dayo がロードを中断する。RTX で追加した項目は専用 PMX に置く。
+local rtSlider(n,lo,hi,d) = slider(n,lo,hi,d)+{controllerName:"ToonHQRT.pmx"};
+local rtControls=[rtSlider("RTSoftness",0,6,1.5),rtSlider("RTRadius",0,12,1.6),rtSlider("RTReflect",0,1,0.55)];
+local tex(n,f,view="RTV") = {name:n, format:f, view:view};
+local metadata=[
+    ["Emission","R16G16B16A16_FLOAT"],["Screen","R16_FLOAT"],["ScreenLight","R16G16B16A16_FLOAT"],
+    ["NormalDepth","R32G32B32A32_FLOAT"],["Edge","R16G16B16A16_FLOAT"],["OwnerWidth","R32G32_FLOAT"]
+];
+local shared(m) = tex("VvfM"+m[0],m[1],"UAV") + {shared:"source",size:{absolute:true,width:4096,height:2160}};
+local fixed = {size:{absolute:true, width:2048, height:2048}};
+local clear(n, v=0) = {name:n, clear:true, value:{x:v,y:v,z:v,w:v}};
+local depth(n, reset=true) = {name:n,clear:reset,depth:1};
+local pass(n,t) = {name:n,type:t,vertexShader:"VS",pixelShader:"PS"};
+local raster(n) = pass(n,"rasterizer") + {rasterizerDesc:{cullMode:"none"}};
+local ids(n) = raster(n)+{DSV:depth("ZView"),RTV:[clear("StdNormal"),clear("StdFace"),clear("StdBary")]};
+// ユーザー変更不可。受影面を確定してから TLAS をたどる。順番を変えると前のフレームの影を読む。
+local trace = {name:"Trace",type:"raytracing",raygenShader:"TraceScene",missShader:["Miss"],
+    hitGroup:[{type:"TRIANGLES",closestHit:"Closest",anyHit:"Filter",intersection:""}],
+    macros:["DEFAULT_"+c.item+"="+std.toString(c.slider.def) for c in rtControls],
+    maxPayloadSize:28,maxAttributeSize:8,maxRecursionDepth:1,UAV:[{name:"RTCoverage"},{name:"RTReflection"}]};
+local over = {blendEnable:true,srcBlend:"one",destBlend:"inv_src_alpha",blendOp:"add",
+    srcBlendAlpha:"one",destBlendAlpha:"inv_src_alpha",blendOpAlpha:"add"};
+{
+  fx: {
+    cereal_class_version:0, category:"render",
+    controllers:[slider("Type2",0,1,0),slider("Rim",0,2,0.22),slider("RimPower",1,12,3),
+      slider("Shadow",0,1,0.6),slider("ShadowSpan",8,250,48),slider("Ground",0,1,0.32),
+      {name:"HasRTControl",controllerName:"ToonHQRT.pmx",item:"(exists)",type:"bool"},
+      // ユーザー変更可。表示で高画質。既存の操作 PMX にモーフを足すと旧プロジェクトの登録名がずれる。
+      {name:"HQShadow16",controllerName:"ToonHQShadow16.pmx",item:"",type:"bool"},
+      {name:"HQShadow32",controllerName:"ToonHQShadow32.pmx",item:"",type:"bool"},
+      {name:"HQAO8",controllerName:"ToonHQAO8.pmx",item:"",type:"bool"},
+      {name:"HQAOPreview",controllerName:"ToonHQAOPreview.pmx",item:"",type:"bool"},
+      {name:"HQAO16",controllerName:"ToonHQAO16.pmx",item:"",type:"bool"},
+      {name:"HQAO32",controllerName:"ToonHQAO32.pmx",item:"",type:"bool"},
+      {name:"HQAORotate16",controllerName:"ToonHQAORotate16.pmx",item:"",type:"bool"},
+      {name:"HQMirrorShadow4",controllerName:"ToonHQMirrorShadow4.pmx",item:"",type:"bool"},
+      {name:"HQMirrorShadow8",controllerName:"ToonHQMirrorShadow8.pmx",item:"",type:"bool"},
+      {name:"HQMirrorShadow16",controllerName:"ToonHQMirrorShadow16.pmx",item:"",type:"bool"},
+      {name:"HQMirrorShadow32",controllerName:"ToonHQMirrorShadow32.pmx",item:"",type:"bool"},
+      {name:"AOVisible",controllerName:"HQAO.pmx",item:"",type:"bool"},
+      slider("AO",0,1,0.45)]+rtControls,
+    matDescs:{name:"HQMat",template:"VvfM_ToonHQ/materials/template.txt",defaultFile:"VvfM_ToonHQ/materials/default.txt"},
+    samplers:[{name:"HQWrap",filter:"ANISOTROPIC"},{name:"HQClamp",filter:"LINEAR",addressU:"CLAMP",addressV:"CLAMP"}],
+    textures:[
+      tex("ZLight","D32_FLOAT","DSV")+fixed, tex("SunDepth","R32_FLOAT")+fixed,
+      tex("FloorDepth","R32_FLOAT")+fixed, tex("ZView","D32_FLOAT","DSV"),
+      tex("SceneHDR","R16G16B16A16_FLOAT"),
+      tex("StdNormal","R32G32B32A32_FLOAT"),tex("StdFace","R32G32_UINT"),tex("StdBary","R32G32_FLOAT"),
+      {name:"ToonAtlas",filename:"VvfM_ToonHQ/shared-toon.png",type:"float4"}
+    ]+[tex("Layer"+m[0],m[1]) for m in metadata]+[shared(m) for m in metadata]
+     +[tex("RTCoverage","R16G16B16A16_FLOAT","UAV"),tex("RTReflection","R16G16B16A16_FLOAT","UAV"),
+       tex("RTAlbedo","R8G8B8A8_UNORM"),shared(["RTAO","R16_FLOAT"])],
+    passes:[
+      raster("LightMap")+{DSV:depth("ZLight"),RTV:[clear("SunDepth",1)]},
+      raster("GroundMap")+{DSV:depth("ZLight"),RTV:[clear("FloorDepth",1)]},
+      ids("Receivers"),trace,
+      pass("GroundPlane","postprocess")+{RTV:[clear("SceneHDR")]},
+      raster("Opaque")+{DSV:depth("ZView"),RTV:[{name:"SceneHDR",clear:false}]+[clear("Layer"+m[0]) for m in metadata]},
+      raster("Translucent")+{DSV:depth("ZView",false),RTV:[{name:n,clear:false} for n in ["SceneHDR","LayerEmission","LayerScreen","LayerScreenLight"]],
+        depthStencilDesc:{depthFunc:"less_equal",depthWriteMask:"zero"},
+        blendDesc:{renderTarget0:over}},
+      ids("StandardIDs")+{RTV+:[clear("RTAlbedo")]},
+      pass("Publish","postprocess")+{UAV:[{name:"VvfM"+m[0]} for m in metadata]+[{name:"VvfMRTAO"}]}
+    ]
+  }
+}
+
+[HLSL]
+#include "VvfM_ToonHQ/toon.hlsli"

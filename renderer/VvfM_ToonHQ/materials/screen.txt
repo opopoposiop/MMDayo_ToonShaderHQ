@@ -1,0 +1,4 @@
+# ユーザー設定。screen.bmp の動画を投影する材質に割り当てる。白い衣装も光るため明るさで画面を推定しない。
+Emission : 0
+ProjectedScreen : 1
+Reflection : 0

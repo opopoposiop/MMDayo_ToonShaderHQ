@@ -1,0 +1,4 @@
+# ユーザー設定。材質の発光量。Bloom 全体の倍率はコントローラーで変更できる。
+Emission : 1
+ProjectedScreen : 0
+Reflection : 0

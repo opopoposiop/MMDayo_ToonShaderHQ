@@ -1,0 +1,4 @@
+# ユーザー変更可。0～1 でこの材質に映す量を決める。全体の量は RTReflect モーフで調整する。
+Emission : 0
+ProjectedScreen : 0
+Reflection : 1

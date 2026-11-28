@@ -1,0 +1,491 @@
+[MikuMikuDayo]
+{
+  "MikuMikuDayo": {
+    "cereal_class_version": 3,
+    "ver": 3,
+    "assetPath": ".",
+    "editor": {
+      "frame": 0,
+      "recordStart": 0,
+      "recordEnd": 30,
+      "recordFps": 30,
+      "animationEnd": 30,
+      "outputFile": "movie/ToonHQ.png",
+      "postprocessOrder": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "rasterOrder": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "samplesPerFrame": 1,
+      "outputWidth": 1920,
+      "outputHeight": 1080,
+      "motionBlur": false,
+      "backgroundMode": 0,
+      "backgroundTransparent": true,
+      "denoiserEnabled": false,
+      "showInfo": false,
+      "accumulate": false,
+      "alwaysSolve": true,
+      "physicsMode": 1
+    },
+    "fxinfo": [
+      {
+        "id": -2,
+        "filename": "../../renderer/ColorBar.fxdayo",
+        "mdb": {
+          "sourceFiles": []
+        }
+      },
+      {
+        "id": -1,
+        "filename": "../../renderer/VvfM_ToonHQ.fxdayo",
+        "mdb": {
+          "sourceFiles": [
+            [
+              "VvfM_ToonHQ/materials/mirror.txt",
+              "VvfM_ToonHQ/materials/default.txt",
+              "VvfM_ToonHQ/materials/emissive.txt",
+              "VvfM_ToonHQ/materials/screen.txt",
+              "VvfM_ToonHQ/materials/default.txt"
+            ],
+            [
+              "VvfM_ToonHQ/materials/default.txt",
+              "VvfM_ToonHQ/materials/default.txt",
+              "VvfM_ToonHQ/materials/default.txt",
+              "VvfM_ToonHQ/materials/default.txt",
+              "VvfM_ToonHQ/materials/default.txt",
+              "VvfM_ToonHQ/materials/default.txt",
+              "VvfM_ToonHQ/materials/default.txt",
+              "VvfM_ToonHQ/materials/emissive.txt",
+              "VvfM_ToonHQ/materials/default.txt"
+            ],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "filename": "../../postprocess/VvfM_ToonHQ/HQAO.fxdayo",
+        "mdb": {
+          "sourceFiles": []
+        }
+      },
+      {
+        "id": 4,
+        "filename": "../../postprocess/VvfM_ToonHQ/HQDiffusion.fxdayo",
+        "mdb": {
+          "sourceFiles": []
+        }
+      },
+      {
+        "id": 5,
+        "filename": "../../postprocess/VvfM_ToonHQ/HQBloom.fxdayo",
+        "mdb": {
+          "sourceFiles": []
+        }
+      },
+      {
+        "id": 6,
+        "filename": "../../postprocess/VvfM_ToonHQ/HQFinish.fxdayo",
+        "mdb": {
+          "sourceFiles": []
+        }
+      },
+      {
+        "id": 7,
+        "filename": "../../postprocess/VvfM_ToonHQ/HQFXAA.fxdayo",
+        "mdb": {
+          "sourceFiles": []
+        }
+      }
+    ],
+    "models": [
+      {
+        "id": 0,
+        "filename": "HQStage.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": [
+          "Floor",
+          "Grid",
+          "Emitter",
+          "Screen",
+          "Cutout"
+        ]
+      },
+      {
+        "id": 1,
+        "filename": "HQFigure.pmx",
+        "bones": [
+          "Root",
+          "Arm"
+        ],
+        "morphs": [
+          "JacketTint"
+        ],
+        "materials": [
+          "Jacket",
+          "Face",
+          "Hair",
+          "Fringe",
+          "LeftBoot",
+          "RightBoot",
+          "Hand",
+          "Lamp",
+          "Visor"
+        ]
+      },
+      {
+        "id": 2,
+        "filename": "ToonHQControl.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [
+          "Type2",
+          "Rim",
+          "RimPower",
+          "Shadow",
+          "ShadowSpan",
+          "Ground",
+          "AO",
+          "AORadius",
+          "Diffusion",
+          "DiffRadius",
+          "Bloom",
+          "Threshold",
+          "BloomRadius",
+          "Knee",
+          "EmitGain",
+          "StarLength",
+          "StarDirs",
+          "StarAngle",
+          "BlinkSec",
+          "Exposure",
+          "WhitePoint",
+          "Saturation",
+          "Contrast",
+          "Legacy",
+          "OuterWidth",
+          "InnerWidth",
+          "Outer",
+          "Inner",
+          "EdgeSense",
+          "FXAA"
+        ],
+        "materials": []
+      },
+      {
+        "id": 3,
+        "filename": "../../postprocess/VvfM_ToonHQ/HQAO.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 4,
+        "filename": "../../postprocess/VvfM_ToonHQ/HQDiffusion.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 5,
+        "filename": "../../postprocess/VvfM_ToonHQ/HQBloom.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 6,
+        "filename": "../../postprocess/VvfM_ToonHQ/HQFinish.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 7,
+        "filename": "../../postprocess/VvfM_ToonHQ/HQFXAA.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 8,
+        "filename": "ToonHQRT.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [
+          "RTSoftness",
+          "RTRadius",
+          "RTReflect"
+        ],
+        "materials": []
+      },
+      {
+        "id": 9,
+        "filename": "ToonHQShadow16.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 10,
+        "filename": "ToonHQShadow32.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 11,
+        "filename": "ToonHQAO8.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 12,
+        "filename": "ToonHQAOPreview.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 13,
+        "filename": "ToonHQAO16.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 14,
+        "filename": "ToonHQAORotate16.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 15,
+        "filename": "ToonHQAONear8.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 16,
+        "filename": "ToonHQMirrorShadow4.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 17,
+        "filename": "ToonHQMirrorShadow8.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 18,
+        "filename": "ToonHQMirrorShadow16.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 19,
+        "filename": "ToonHQAO32.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      },
+      {
+        "id": 20,
+        "filename": "ToonHQMirrorShadow32.pmx",
+        "bones": [
+          "Root"
+        ],
+        "morphs": [],
+        "materials": []
+      }
+    ],
+    "dayoVer": 141
+  }
+}
+[BinaryDayo]
+VMDAYO!          Camera/Light          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                     Â      A    Âõ=        kkkkkkkkkkkk  ðAÿÿÿÿÿÿÿÿ                 33s?{n?fff?)\?®G¿
+×£>       333?        VMDAYO!           HQStage          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                           VMDAYO!           HQFigure          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32          Arm                              €?kkkkkkkk        Arm                       É?Ð>Þi?kkkkkkkk        Arm                             €?kkkkkkkk        
+   JacketTint        
+   JacketTint     €?
+   JacketTint                                      VMDAYO!           ToonHQControl          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32              Type2           Rim    ®Ga>   RimPower      @@   Shadow    š™?
+   ShadowSpan      @B   Ground    
+×£>   AO    ffæ>   AORadius      €@	   Diffusion    Âõ=
+   DiffRadius      À?   Bloom    ffæ>	   Threshold      €?   BloomRadius      €@   Knee       ?   EmitGain      €@
+   StarLength           StarDirs      @@	   StarAngle           BlinkSec           Exposure        
+   WhitePoint      €?
+   Saturation      €?   Contrast      €?   Legacy        
+   OuterWidth       ?
+   InnerWidth    ÍÌL?   Outer      €?   Inner      €?	   EdgeSense      €?   FXAA      @?                               VMDAYO!           HQAO          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                           VMDAYO!           HQDiffusion          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                           VMDAYO!           HQBloom          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                           VMDAYO!           HQFinish          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                           VMDAYO!           HQFXAA          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                           VMDAYO!           ToonHQRT          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32           
+   RTSoftness      À?   RTRadius    ÍÌÌ?	   RTReflect    ÍÌ?                               VMDAYO!           ToonHQShadow16          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                           VMDAYO!           ToonHQShadow32          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                            VMDAYO!        	   ToonHQAO8          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                           VMDAYO!           ToonHQAOPreview          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                           VMDAYO!        
+   ToonHQAO16          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                            VMDAYO!           ToonHQAORotate16          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                            VMDAYO!           ToonHQAONear8          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                            VMDAYO!           ToonHQMirrorShadow4          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                            VMDAYO!           ToonHQMirrorShadow8          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                            VMDAYO!           ToonHQMirrorShadow16          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                            VMDAYO!        
+   ToonHQAO32          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                            VMDAYO!           ToonHQMirrorShadow32          HQStage      HQFigure      ToonHQControl      HQAO      HQDiffusion      HQBloom      HQFinish      HQFXAA      ToonHQRT	      ToonHQShadow16
+      ToonHQShadow32   	   ToonHQAO8      ToonHQAOPreview   
+   ToonHQAO16      ToonHQAORotate16      ToonHQAONear8      ToonHQMirrorShadow4      ToonHQMirrorShadow8      ToonHQMirrorShadow16   
+   ToonHQAO32      ToonHQMirrorShadow32                                            

@@ -1,0 +1,72 @@
+#include <resources_pp.hlsli>
+#include <yrz.hlsli>
+
+[YRZFX]
+// ユーザーは ToonHQControl.pmx の同名モーフで値を調整する。画像名はレンダラとの共有仕様。
+local ctrl(n,lo,hi,d)={name:"HQ"+n,controllerName:"ToonHQControl.pmx",item:n,type:"float",slider:{min:lo,max:hi,def:d}};
+local ref(n,f)={name:n,format:f,shared:"ref"};
+local pass(n)={name:n,type:"postprocess",vertexShader:"VS",pixelShader:"PS"};
+{
+  fx:{
+    cereal_class_version:0, category:"postprocess", stage:"tonemapping",
+    controllers:[ctrl("Exposure",-8,8,0),ctrl("WhitePoint",0.01,8,1),ctrl("Saturation",0,3,1),ctrl("Contrast",0,3,1),ctrl("Legacy",0,1,0),ctrl("OuterWidth",0,12,1.25),ctrl("InnerWidth",0,12,0.8),ctrl("Outer",0,1,1),ctrl("Inner",0,1,1),ctrl("EdgeSense",0.25,4,1)],
+    samplers:[{name:"HQLinear",filter:"LINEAR",addressU:"CLAMP",addressV:"CLAMP"}],
+    textures:[ref("VvfMNormalDepth","R32G32B32A32_FLOAT"),ref("VvfMEdge","R16G16B16A16_FLOAT"),ref("VvfMOwnerWidth","R32G32_FLOAT")],
+    passes:[pass("Finish")]
+  }
+}
+
+[HLSL]
+#include "post.hlsli"
+float3 viewPosition(int2 pixel,float z) {
+    float2 ndc=((pixel+.5)/Resolution*2-1)*float2(1,-1);
+    return float3(ndc/float2(ProjectionMatrix._11,ProjectionMatrix._22)*(Perspective ? z : 1),z);
+}
+float reverseZ(float z) {
+    return z>0 ? 1-(z*ProjectionMatrix._33+ProjectionMatrix._43)/(z*ProjectionMatrix._34+ProjectionMatrix._44) : 0;
+}
+float legacyMask(int2 p,float4 center,float width) {
+    float edge=0;
+    for(int i=0;i<4;++i) {
+        int2 q=clamp(p+int2(round(directions[i]*width)),0,int2(Resolution)-1);
+        float4 other=VvfMNormalDepth[hqSurfaceAddress(q)];
+        float3 n=other.w>0 ? other.xyz : -CameraForward;
+        edge=max(edge,abs(reverseZ(center.w)-reverseZ(other.w))*600);
+        edge=max(edge,length(n-center.xyz)*.75);
+    }
+    return saturate(edge)*VvfMEdge[hqSurfaceAddress(p)].a*HQOuter;
+}
+float edgeMask(int2 p) {
+    float2 ow=VvfMOwnerWidth[hqSurfaceAddress(p)]; float4 nd=VvfMNormalDepth[hqSurfaceAddress(p)];
+    if (ow.x<1 || ow.y<=0 || nd.w<=0) return 0;
+    if (HQLegacy>=.5) return legacyMask(p,nd,HQOuterWidth*ow.y);
+    float3 n=normalize(mul(nd.xyz,(float3x3)ViewMatrix)),position=viewPosition(p,nd.w);
+    float outer=0,inner=0,sense=max(.25,HQEdgeSense);
+    for(int group=0;group<2;++group) {
+        float width=(group==0 ? HQOuterWidth : HQInnerWidth)*ow.y;
+        if (width<=0) continue;
+        for(int i=0;i<8;++i) {
+            int2 q=clamp(p+int2(round(directions[i]*width)),0,int2(Resolution)-1);
+            float2 neighbor=VvfMOwnerWidth[hqSurfaceAddress(q)]; float4 other=VvfMNormalDepth[hqSurfaceAddress(q)];
+            if (group==0 && ow.x!=neighbor.x &&
+                (neighbor.x==0 || nd.w<other.w || (nd.w==other.w && ow.x<neighbor.x))) outer=1;
+            if (group==1 && ow.x==neighbor.x && other.w>0) {
+                float angle=1-clamp(dot(nd.xyz,other.xyz),-1,1);
+                float delta=abs(dot(viewPosition(q,other.w)-position,n))/max(nd.w,1e-5);
+                inner=max(inner,max(smoothstep(1-cos(.174533/sense),1-cos(.523599/sense),angle),
+                                    smoothstep(.002/sense,.01/sense,delta)));
+            }
+        }
+    }
+    float a=VvfMEdge[hqSurfaceAddress(p)].a;
+    outer*=HQOuter*a; inner*=HQInner*a;
+    return outer+inner*(1-outer);
+}
+float4 PS(HQPixel v):SV_Target {
+    int2 p=pixelAt(v.uv); float4 c=ScreenTexture[p];
+    float3 x=max(0,c.rgb)*exp2(HQExposure)/max(.01,HQWhitePoint);
+    float3 mapped=saturate(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14));
+    mapped=lerp(dot(mapped,float3(.2126,.7152,.0722)).xxx,mapped,HQSaturation);
+    mapped=saturate((mapped-.5)*HQContrast+.5);
+    return float4(c.a>0 ? lerp(mapped,VvfMEdge[hqSurfaceAddress(p)].rgb,edgeMask(p)) : 0,c.a);
+}

@@ -1,0 +1,10 @@
+# Windows のチェックアウトでも配布用のハッシュが一致するように、シェーダーの改行とバイナリ形式を指定する。
+*.fxdayo text eol=lf
+*.hlsli text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+LICENSE text eol=lf
+*.pmx binary
+*.vmd binary
+*.dayo binary
+*.png binary

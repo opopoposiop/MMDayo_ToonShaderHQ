@@ -1,0 +1,26 @@
+#include <resources_pp.hlsli>
+#include <yrz.hlsli>
+
+[YRZFX]
+// ユーザーは ToonHQControl.pmx の同名モーフで値を調整する。画像名はレンダラとの共有仕様。
+local ctrl(n,lo,hi,d)={name:"HQ"+n,controllerName:"ToonHQControl.pmx",item:n,type:"float",slider:{min:lo,max:hi,def:d}};
+local pass(n)={name:n,type:"postprocess",vertexShader:"VS",pixelShader:"PS"};
+{
+  fx:{
+    cereal_class_version:0, category:"postprocess", stage:"camera",
+    controllers:[ctrl("Diffusion",0,1,0.12),ctrl("DiffRadius",0,12,1.5)],
+    samplers:[{name:"HQLinear",filter:"LINEAR",addressU:"CLAMP",addressV:"CLAMP"}],
+    textures:[],
+    passes:[pass("Diffusion")]
+  }
+}
+
+[HLSL]
+#include "post.hlsli"
+float4 PS(HQPixel v):SV_Target {
+    float4 c=ScreenTexture[pixelAt(v.uv)];
+    float3 blur=0;
+    [unroll] for(int i=0;i<4;++i)
+        blur+=filteredScene(v.uv+directions[i]*HQDiffRadius/Resolution);
+    return float4(c.a>0 ? lerp(c.rgb,blur*.25,HQDiffusion) : 0,c.a);
+}

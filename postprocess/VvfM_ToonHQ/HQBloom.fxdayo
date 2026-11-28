@@ -1,0 +1,96 @@
+#include <resources_pp.hlsli>
+#include <yrz.hlsli>
+
+[YRZFX]
+// ユーザーは ToonHQControl.pmx の同名モーフで値を調整する。画像名はレンダラとの共有仕様。
+local ctrl(n,lo,hi,d)={name:"HQ"+n,controllerName:"ToonHQControl.pmx",item:n,type:"float",slider:{min:lo,max:hi,def:d}};
+local ref(n,f)={name:n,format:f,shared:"ref"};
+local rt(n,f,r)={name:n,format:f,view:"RTV",size:{ratio:{x:r,y:r}}};
+local pass(n)={name:n,type:"postprocess",vertexShader:"VS",pixelShader:"PS"};
+{
+  fx:{
+    cereal_class_version:0, category:"postprocess", stage:"camera",
+    controllers:[ctrl("Bloom",0,4,0.45),ctrl("Threshold",0,8,1),ctrl("BloomRadius",0,32,4),ctrl("Knee",0.001,4,0.5),ctrl("EmitGain",0,16,4),ctrl("StarLength",0,256,0),ctrl("StarDirs",1,9,3),ctrl("StarAngle",-180,180,0),ctrl("BlinkSec",0,30,0)],
+    samplers:[{name:"HQLinear",filter:"LINEAR",addressU:"CLAMP",addressV:"CLAMP"}],
+    textures:[ref("VvfMEmission","R16G16B16A16_FLOAT"),ref("VvfMScreen","R16_FLOAT"),ref("VvfMScreenLight","R16G16B16A16_FLOAT"),
+      rt("BloomHalf","R16G16B16A16_FLOAT",0.5),rt("BloomQuarter","R16G16B16A16_FLOAT",0.25),
+      rt("GlareHalf","R16G16B16A16_FLOAT",0.5),rt("GlareQuarter","R16G16B16A16_FLOAT",0.25)],
+    passes:[pass("Half")+{RTV:[{name:"BloomHalf"}]},
+            pass("Quarter")+{RTV:[{name:"BloomQuarter"}]},
+            pass("StarHalf")+{RTV:[{name:"GlareHalf"}]},
+            pass("StarQuarter")+{RTV:[{name:"GlareQuarter"}]},
+            pass("Apply")]
+  }
+}
+
+[HLSL]
+#include "post.hlsli"
+#if defined(YRZ_PASS_Half) || defined(YRZ_PASS_Quarter)
+// 映画面の明るさは近くの花にも漏れる。補間前の各画素から、画面が占めた被覆を差し引く。
+void gather(float2 uv,out float4 color,out float3 emit) {
+    float2 p=uv*Resolution-.5;
+    int2 origin=int2(floor(p)); float2 f=frac(p);
+    color=0; emit=0;
+    [unroll] for(int y=0;y<2;++y) [unroll] for(int x=0;x<2;++x) {
+        int2 q=clamp(origin+int2(x,y),0,int2(Resolution)-1);
+        float k=(x?f.x:1-f.x)*(y?f.y:1-f.y);
+        float4 c=ScreenTexture[q];
+        float3 eligible=max(0,c.rgb*c.a-VvfMScreenLight[hqSurfaceAddress(q)].rgb);
+        if (VvfMScreen[hqSurfaceAddress(q)]>=c.a-.0001) eligible=0;
+        color+=float4(eligible,c.a)*k;
+        emit+=VvfMEmission[hqSurfaceAddress(q)].rgb*k;
+    }
+}
+float4 PS(HQPixel v):SV_Target {
+    float3 sum=0,emission=0; float alpha=0;
+#ifdef YRZ_PASS_Quarter
+    float radius=HQBloomRadius*2;
+#else
+    float radius=HQBloomRadius;
+#endif
+    [unroll] for(int y=-1;y<=1;++y) [unroll] for(int x=-1;x<=1;++x) {
+        float4 c; float3 e; gather(v.uv+float2(x,y)*radius/Resolution,c,e);
+        sum+=straight(c); emission+=e; alpha+=c.a;
+    }
+    sum/=9; alpha/=9;
+    float lum=max(sum.r,max(sum.g,sum.b)),knee=max(.0001,HQKnee);
+    float soft=clamp(lum-HQThreshold+knee,0,2*knee);
+    soft*=soft/(4*knee+.0001);
+    return float4(sum*saturate(max(lum-HQThreshold,soft)/max(.001,lum))*alpha+emission*(HQEmitGain/9),alpha);
+}
+#elif defined(YRZ_PASS_StarHalf) || defined(YRZ_PASS_StarQuarter)
+float4 PS(HQPixel v):SV_Target {
+    if (HQStarLength<=0 || HQBloom<=0) return 0;
+    int count=clamp(int(round(HQStarDirs)),1,9);
+    float4 total=0; float weights=0;
+    for(int d=0;d<count;++d) {
+        float angle=radians(HQStarAngle)+d*3.14159265/count;
+        float2 ray=float2(cos(angle),-sin(angle))*HQStarLength/Resolution;
+        for(int i=-12;i<=12;++i) {
+            float t=i/12.0,weight=exp(-2*t*t);
+            float2 uv=v.uv+ray*t; weights+=weight;
+            if (all(uv>=0) && all(uv<=1)) {
+#ifdef YRZ_PASS_StarHalf
+                total+=BloomHalf.SampleLevel(HQLinear,uv,0)*weight;
+#else
+                total+=BloomQuarter.SampleLevel(HQLinear,uv,0)*weight;
+#endif
+            }
+        }
+    }
+    return total/max(weights,.0001);
+}
+#else
+float4 PS(HQPixel v):SV_Target {
+    int2 p=pixelAt(v.uv);
+    float4 c=ScreenTexture[p];
+    float3 glow=straight(BloomHalf.SampleLevel(HQLinear,v.uv,0))*.65
+               +straight(BloomQuarter.SampleLevel(HQLinear,v.uv,0))*.35;
+    if (HQStarLength>0)
+        glow+=GlareHalf.SampleLevel(HQLinear,v.uv,0).rgb*.65+GlareQuarter.SampleLevel(HQLinear,v.uv,0).rgb*.35;
+    // 再生・シークで同じフレームに同じ明るさを出す。実時間を使うと停止中にも点滅する。
+    float phase=HQBlinkSec>0 ? .6+.4*cos(6.2831853*FrameTime/max(.0001,HQBlinkSec)) : 1;
+    float eligible=c.a>1e-6 ? saturate(1-VvfMScreen[hqSurfaceAddress(p)]/c.a) : 0;
+    return float4(c.rgb+glow*HQBloom*phase*eligible,c.a);
+}
+#endif

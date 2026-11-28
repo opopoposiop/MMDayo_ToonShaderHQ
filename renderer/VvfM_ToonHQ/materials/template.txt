@@ -1,0 +1,4 @@
+# ユーザー変更不可。Dayo が材質別の値をシェーダーへ対応付ける宣言。
+f.1 : Emission
+f.1 : ProjectedScreen
+f.1 : Reflection

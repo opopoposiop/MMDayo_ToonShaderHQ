@@ -1,0 +1,4 @@
+# ユーザーが変更できる材質注釈。発光する材質だけに emissive.txt を指定する。
+Emission : 0
+ProjectedScreen : 0
+Reflection : 0
