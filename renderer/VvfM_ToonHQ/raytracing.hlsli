@@ -1,11 +1,12 @@
-// ユーザーが変更できるのは操作用 PMX のモーフと材質の Reflection。距離は PMX のモデル座標で扱う。
+// ユーザーが変更できるのは操作用 PMX と材質設定。距離は PMX のモデル座標で扱う。
 // ユーザー変更不可。面番号・重心は同じフレームの変形後頂点に対応する。元の頂点を使うと腕を動かしても影が残る。
-static const uint SelfRay=0, GroundRay=1, AORay=2, MirrorRay=3;
+static const uint SelfRay=0, GroundRay=1, AORay=2, MirrorRay=3, FaceShadowRay=4;
 struct Payload {
     uint kind;
     uint2 source;
-    uint hit;
+    float hit;
     float2 bary;
+    float faceRadius;
 };
 struct PatchData { float3 position; float3 normal; float2 uv; float2 subUV; };
 
@@ -29,12 +30,14 @@ void Filter(inout Payload ray, in BuiltInTriangleIntersectionAttributes attr) {
     uint2 id=uint2(InstanceID(),PrimitiveIndex());
     if (all(id==ray.source) || !Peekaboo[id.x]) { IgnoreHit(); return; }
     uint model=NonUniformResourceIndex(id.x);
-    MMDMaterial m=MMDMaterials[model][Faces[model][id.y]];
-    bool shadow=ray.kind==SelfRay || ray.kind==GroundRay;
+    uint material=Faces[model][id.y];
+    MMDMaterial m=MMDMaterials[model][material];
+    bool selfShadow=ray.kind==SelfRay || ray.kind==FaceShadowRay;
+    bool shadow=selfShadow || ray.kind==GroundRay;
     bool front=HitKind()==HIT_KIND_TRIANGLE_FRONT_FACE;
     // 影のレイは受け手から光へ進むため、片面材質は光源から見た表を採用する。
     if ((!(m.drawFlag&1) && (shadow ? front : !front)) ||
-        (ray.kind==SelfRay && !(m.drawFlag&4)) || (ray.kind==GroundRay && !(m.drawFlag&2))) {
+        (selfShadow && !(m.drawFlag&4)) || (ray.kind==GroundRay && !(m.drawFlag&2))) {
         IgnoreHit(); return;
     }
     float threshold=shadow ? AlphaThreshold : .98;
@@ -42,7 +45,14 @@ void Filter(inout Payload ray, in BuiltInTriangleIntersectionAttributes attr) {
     PatchData p=patchAt(id,attr.barycentrics);
     float4 tex; float3 tint; float alpha;
     evaluateMaterial(id.x,m,p.normal,p.uv,p.subUV,tex,tint,alpha);
-    if (alpha<threshold) IgnoreHit();
+    if (alpha<threshold) { IgnoreHit(); return; }
+    // 顔のすぐ隣にある同じ肌だけを滑らかな法線で置き換える。遠くの面や、別材質の前髪を飛ばすと落ち影が浮く。
+    if (ray.kind==FaceShadowRay && id.x==ray.source.x && RayTCurrent()<ray.faceRadius) {
+        if (material==Faces[model][ray.source.y]) {
+            ray.hit=max(ray.hit,smoothstep(.5*ray.faceRadius,ray.faceRadius,RayTCurrent()));
+            IgnoreHit();
+        }
+    }
 }
 
 [shader("closesthit")]
@@ -55,13 +65,15 @@ void Closest(inout Payload ray, in BuiltInTriangleIntersectionAttributes attr) {
 }
 
 [shader("miss")]
-void Miss(inout Payload ray) { ray.hit=0; }
+void Miss(inout Payload ray) {
+    // Codex用覚書。初期値は0。探索を続けた肌の部分影は、奥に何もなくても残す。
+}
 
-Payload castRay(uint kind,uint2 source,float3 origin,float3 direction,float distance) {
+Payload castRay(uint kind,uint2 source,float3 origin,float3 direction,float distance,float faceRadius=0) {
     RayDesc ray;
     ray.Origin=origin; ray.Direction=direction; ray.TMin=.001; ray.TMax=distance;
     Payload result=(Payload)0;
-    result.kind=kind; result.source=source;
+    result.kind=kind; result.source=source; result.faceRadius=faceRadius;
     // Codex用覚書。反射は一番近い面の色が必要。最初に候補になった面で探索を打ち切れるのは遮蔽判定だけ。
     uint flags=RAY_FLAG_FORCE_NON_OPAQUE;
     if (kind!=MirrorRay) flags|=RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH;
@@ -81,25 +93,40 @@ float2 diskSample(uint i, uint count) {
     return sqrt((i+.5)/count)*float2(cos(angle),sin(angle));
 }
 
-float shadowAt(uint kind,uint2 source,float3 position,uint sampleCount) {
+float shadowSample(uint kind,uint2 source,float3 origin,float3 direction,float3 normal,float faceRadius) {
+    float blocked=castRay(kind,source,origin,direction,1e5,faceRadius).hit;
+    if (kind!=FaceShadowRay) return blocked;
+    // ユーザー変更不可。滑らかな肌の明暗は遮蔽されなかった光だけに掛ける。髪や帽子が遮った光は復活させない。
+    float skinLight=smoothstep(-FACE_SHADOW_COS_WIDTH,FACE_SHADOW_COS_WIDTH,dot(normal,direction));
+    return lerp(1.0,blocked,skinLight);
+}
+
+float shadowAt(uint kind,uint2 source,float3 position,uint sampleCount,float3 normal=0,float faceRadius=0) {
     if (!(dot(LightDirection,LightDirection)>1e-12)) return 0;
     float3 light=-normalize(LightDirection);
     float3 origin=position+light*.003;
     float softness=HasRTControl ? HQRTSoftness : DEFAULT_RTSoftness;
-    if (softness<=0) return castRay(kind,source,origin,light,1e5).hit;
+    if (softness<=0) return shadowSample(kind,source,origin,light,normal,faceRadius);
     float spread=tan(radians(softness));
     float sum=0;
     [loop] for (uint i=0;i<sampleCount;++i) {
         float3 direction=normalize(fromAxis(light,float3(spread*diskSample(i,sampleCount),1)));
-        sum+=castRay(kind,source,origin,direction,1e5).hit;
+        sum+=shadowSample(kind,source,origin,direction,normal,faceRadius);
     }
     return sum/sampleCount;
+}
+
+float surfaceShadow(uint2 id,PatchData p,uint material,uint drawFlag,uint count) {
+    float radius=GetHQMatValue(id.x,material).FaceShadowRadius;
+    uint kind=(radius>0 && (drawFlag&4)) ? FaceShadowRay : SelfRay;
+    return shadowAt(kind,id,p.position,count,p.normal,radius);
 }
 
 float3 shadeMirrorHit(Payload ray) {
     uint2 id=ray.source;
     uint model=NonUniformResourceIndex(id.x);
-    MMDMaterial m=MMDMaterials[model][Faces[model][id.y]];
+    uint material=Faces[model][id.y];
+    MMDMaterial m=MMDMaterials[model][material];
     PatchData p=patchAt(id,ray.bary);
     float4 tex; float3 tint; float alpha;
     evaluateMaterial(id.x,m,p.normal,p.uv,p.subUV,tex,tint,alpha);
@@ -109,7 +136,7 @@ float3 shadeMirrorHit(Payload ray) {
     float visibility=1;
     // Codex用覚書。反射の探索が戻ってから光源を調べる。交差シェーダー内で呼ぶと再帰深度が2になる。
     if (mirrorCount>0 && SelfShadowMode && HQShadow>0 && (m.drawFlag&8))
-        visibility-=HQShadow*shadowAt(SelfRay,id,p.position,mirrorCount);
+        visibility-=HQShadow*surfaceShadow(id,p,material,m.drawFlag,mirrorCount);
     return toonLight(m,tex.rgb,tint,p.normal,visibility);
 }
 
@@ -129,7 +156,7 @@ void TraceScene() {
         uint material=Faces[model][id.y];
         MMDMaterial m=MMDMaterials[model][material];
         if (SelfShadowMode && HQShadow>0 && (m.drawFlag&8))
-            coverage.x=shadowAt(SelfRay,id,p.position,sampleCount);
+            coverage.x=surfaceShadow(id,p,material,m.drawFlag,sampleCount);
         float3 incident=Perspective ? normalize(p.position-CameraPosition) : CameraForward;
         float3 n=dot(p.normal,incident)>0 ? -p.normal : p.normal;
         float3 origin=p.position+n*.003;
