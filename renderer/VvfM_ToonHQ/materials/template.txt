@@ -2,3 +2,4 @@
 f.1 : Emission
 f.1 : ProjectedScreen
 f.1 : Reflection
+f.1 : FaceShadowRadius

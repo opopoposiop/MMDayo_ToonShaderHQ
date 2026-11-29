@@ -23,7 +23,8 @@ local ids(n) = raster(n)+{DSV:depth("ZView"),RTV:[clear("StdNormal"),clear("StdF
 // ユーザー変更不可。受影面を確定してから TLAS をたどる。順番を変えると前のフレームの影を読む。
 local trace = {name:"Trace",type:"raytracing",raygenShader:"TraceScene",missShader:["Miss"],
     hitGroup:[{type:"TRIANGLES",closestHit:"Closest",anyHit:"Filter",intersection:""}],
-    macros:["DEFAULT_"+c.item+"="+std.toString(c.slider.def) for c in rtControls],
+    // 顔の明暗が切り替わる角度の幅。Trace の設定にも含め、旧版のコンパイル済みシェーダーと区別する。
+    macros:["FACE_SHADOW_COS_WIDTH=0.15"]+["DEFAULT_"+c.item+"="+std.toString(c.slider.def) for c in rtControls],
     maxPayloadSize:28,maxAttributeSize:8,maxRecursionDepth:1,UAV:[{name:"RTCoverage"},{name:"RTReflection"}]};
 local over = {blendEnable:true,srcBlend:"one",destBlend:"inv_src_alpha",blendOp:"add",
     srcBlendAlpha:"one",destBlendAlpha:"inv_src_alpha",blendOpAlpha:"add"};
